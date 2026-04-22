@@ -1,0 +1,244 @@
+def main():
+    t1 = datetime.now()
+    # --- 1. DATI DI INPUT ---
+
+    """
+    # TEST 1: LA DOMANDA SUPERA DI MOLTO L'OFFERTA"""
+    
+    raw_plates = [Plate(id=0, width=300, height=200, quantity=2)] # Solo 2 lastre!
+    raw_pieces = [
+        Piece(id=0, width=110, height=45,  demand=50),
+        Piece(id=1, width=135, height=65,  demand=50)
+    ]
+    
+    
+    
+    
+    # TEST 2: PEZZI CHE FISICAMENTE NON ENTRANO
+    """
+    raw_plates = [Plate(id=0, width=300, height=200, quantity=40)]
+    raw_pieces = [
+        Piece(id=0, width=110, height=45,  demand=15),
+        Piece(id=5, width=400, height=400, demand=5) # <--- IMPOSSIBILE
+    ]
+    """
+    
+
+    # TEST 3: MIX REALE (CAPACITÀ LIMITATA)
+    """
+    raw_plates = [
+        Plate(id=0, width=300, height=200, quantity=5),  # Poche piccole
+        Plate(id=1, width=500, height=400, quantity=2)   # Solo 2 grandi
+    ]
+    raw_pieces = [
+        Piece(id=0, width=110, height=45,  demand=40),
+        Piece(id=1, width=135, height=65,  demand=30),
+        Piece(id=2, width=200, height=150, demand=20),
+        Piece(id=3, width=80,  height=80,  demand=50)
+    ]
+    """
+    
+    
+    #TEST 4:
+    # --- 1. DATI DI INPUT REALI COMPLESSI ---
+    """
+    raw_plates = [
+        Plate(id=0, width=3000, height=1500, quantity=20),  # 20 Lastre "Jumbo" (standard industriale)
+        Plate(id=1, width=1500, height=1500, quantity=10),  # 10 Lastre quadrate (tagliate a metà)
+        Plate(id=2, width=1000, height=800,  quantity=15)   # 15 Rimanenze di magazzino (piccole)
+    ]
+
+    raw_pieces = [
+        # Pezzi Grandi (Strutturali) - Difficili da incastrare
+        Piece(id=0, width=1400, height=700, demand=12),
+        Piece(id=1, width=1100, height=900, demand=15),
+        
+        # Pezzi Medi (Ripiani/Pannelli)
+        Piece(id=2, width=600,  height=400, demand=40),
+        Piece(id=3, width=500,  height=500, demand=35),
+        
+        # Pezzi Stretti e Lunghi (Listelli) - Ottimi per i bordi delle lastre
+        Piece(id=4, width=1200, height=150, demand=25),
+        Piece(id=5, width=800,  height=100, demand=50),
+        
+        # Pezzi Piccoli (Componenti/Rinforzi) - I "tappabuchi"
+        Piece(id=6, width=200,  height=200, demand=100),
+        Piece(id=7, width=150,  height=100, demand=120)
+    ]
+    """
+
+    """
+    #Test complesso: 
+    raw_plates = [
+        Plate(id=0, width=3000, height=1500, quantity=10),
+        Plate(id=1, width=2200, height=1200, quantity=8),
+        Plate(id=2, width=1600, height=1000, quantity=10)
+    ]
+
+    raw_pieces = [
+        # 🔴 Pezzi grandi incompatibili tra loro (chiave difficoltà)
+        Piece(id=0, width=1450, height=800, demand=10),
+        Piece(id=1, width=1300, height=900, demand=10),
+        Piece(id=2, width=1200, height=700, demand=12),
+
+        # 🟠 Pezzi medi "quasi modulari" (ma non perfetti)
+        Piece(id=3, width=700, height=450, demand=25),
+        Piece(id=4, width=650, height=500, demand=20),
+        Piece(id=5, width=600, height=380, demand=25),
+
+        # 🟡 Pezzi lunghi ma "fastidiosi"
+        Piece(id=6, width=1400, height=180, demand=20),
+        Piece(id=7, width=900, height=120, demand=30),
+
+        # 🔵 Pochi pezzi piccoli → meno possibilità di tappare
+        Piece(id=8, width=300, height=300, demand=20),
+        Piece(id=9, width=250, height=150, demand=25)
+    ]
+    """
+    """
+    # Stress Test: Alta Frammentazione e Vincoli Critici
+    raw_plates = [
+        # Lastre con dimensioni "strette" rispetto ai pezzi grandi
+        Plate(id=0, width=3000, height=1500, quantity=5),
+        Plate(id=1, width=2400, height=1200, quantity=5),
+        # Lastra piccola per forzare la scelta difficile quando le grandi finiscono
+        Plate(id=2, width=1000, height=1000, quantity=10)
+    ]
+
+    raw_pieces = [
+        # 🔴 I "KILLER DI EFFICIENZA" (Pezzi grandi fuori misura)
+        # Su una lastra H=1500, un pezzo H=800 impedisce il raddoppio verticale.
+        # Su una lastra W=3000, tre pezzi W=1100 superano il limite (3300).
+        Piece(id=0, width=1100, height=800, demand=15), 
+        Piece(id=1, width=1400, height=760, demand=15),
+
+        # 🟠 GLI "AGHI NEL FIANCO" (Pezzi lunghi e sottili)
+        # Mettono in crisi la gestione delle strisce (Guillotine cut)
+        Piece(id=2, width=2800, height=120, demand=10),
+        Piece(id=3, width=2200, height=95, demand=15),
+
+        # 🟡 L'ILLUSIONE DELLA MODULARITÀ
+        # Pezzi che sembrano multipli (es. 490 su 1000) ma lasciano 20mm di sfrido
+        # Questo genera migliaia di piccoli nodi nell'albero di ricerca.
+        Piece(id=4, width=490, height=490, demand=40),
+        Piece(id=5, width=320, height=320, demand=30),
+
+        # 🟣 IL "VINCOLO DI ROTAZIONE"
+        # Pezzi quadrati o quasi quadrati che confondono l'euristica di orientamento
+        Piece(id=6, width=600, height=580, demand=20),
+
+        # 🔵 ASSENZA DI "TAPPI"
+        # Pochissimi pezzi piccoli (sotto i 100mm) per riempire i buchi.
+        # L'algoritmo non può nascondere l'inefficienza riempiendo gli spazi vuoti.
+        Piece(id=7, width=150, height=150, demand=10)
+    ]
+    """
+    """
+    # Stress Test: Combinatorial Abyss
+    raw_plates = [
+        # 200 lastre totali: costringe il sistema a una gestione massiva della memoria
+        Plate(id=0, width=3000, height=1500, quantity=100),
+        Plate(id=1, width=2400, height=1200, quantity=100)
+    ]
+
+    raw_pieces = [
+        # 🔴 PEZZI "MIRROR" (Quasi identici, mandano in crisi le euristiche)
+        Piece(id=0, width=1100, height=800, demand=50),
+        Piece(id=1, width=1098, height=798, demand=50),
+        Piece(id=2, width=1102, height=802, demand=50),
+
+        # 🟠 L'ONDA DI PEZZI MEDI (Generano un albero di ricerca profondissimo)
+        Piece(id=3, width=400, height=400, demand=100),
+        Piece(id=4, width=395, height=405, demand=100),
+        Piece(id=5, width=405, height=395, demand=100),
+
+        # 🟡 STRISCE LUNGHE (Frammentano ogni singola lastra in modo diverso)
+        Piece(id=6, width=2900, height=50, demand=80),
+        Piece(id=7, width=2300, height=45, demand=80),
+
+        # 🔵 IL "RUMORE" (Pezzi piccoli che l'algoritmo proverà a infilare ovunque)
+        # Con 500+ pezzi piccoli, il numero di nodi da esplorare è astronomico.
+        Piece(id=8, width=100, height=100, demand=200),
+        Piece(id=9, width=95, height=95, demand=200),
+        Piece(id=10, width=105, height=105, demand=200)
+    ]
+    """
+
+    """
+    # =========================================================
+    # STRESS TEST: THE SINGULARITY
+    # Obiettivo: Collasso della matrice DP e divergenza del Duale
+    # =========================================================
+    raw_plates = [
+        # Lastre enormi con dimensioni "prime" (evitano semplificazioni dello step)
+        # Una lastra 6000x3000 con step 1 genera una matrice da 18 milioni di celle.
+        Plate(id=0, width=6000, height=3000, quantity=50),
+        Plate(id=1, width=5999, height=2999, quantity=50) 
+    ]
+
+    raw_pieces = [
+        # 1. 🟥 I "QUASI-PRIMI" (Mano in crisi lo step del pricing)
+        # Questi pezzi differiscono di 1 o 2 unità. 
+        # Se lo 'step' nel C++ è > 1, l'algoritmo non vedrà la differenza, 
+        # generando pattern "illegali" o mancando l'ottimo.
+        Piece(id=0, width=1501, height=751, demand=40),
+        Piece(id=1, width=1499, height=749, demand=40),
+        Piece(id=2, width=1500, height=750, demand=40),
+
+        # 2. 🟧 IL "PETTINE" (Strisce sottili e lunghissime)
+        # Costringono il DP a calcolare migliaia di combinazioni verticali/orizzontali
+        # lasciando pochissimo spazio residuo "sporco".
+        Piece(id=3, width=5900, height=11, demand=100),
+        Piece(id=4, width=5900, height=13, demand=100),
+        Piece(id=5, width=11, height=2900, demand=100),
+
+        # 3. 🟨 FRACASSO DIMENSIONALE (Pezzi con aree quasi identiche ma forme diverse)
+        # Questo rende i valori duali quasi identici, portando il Master LP 
+        # a oscillare (Degeneracy) senza convergere verso la soluzione ottima.
+        Piece(id=6, width=400, height=300, demand=150), # Area 120.000
+        Piece(id=7, width=600, height=200, demand=150), # Area 120.000
+        Piece(id=8, width=800, height=150, demand=150), # Area 120.000
+        Piece(id=9, width=480, height=250, demand=150), # Area 120.000
+
+        # 4. 🟦 L'INFERNO DEI MICROPARTICOLATI
+        # Migliaia di pezzi minimi. Il Branch & Price finale dovrà gestire 
+        # un numero di variabili intere che cresce esponenzialmente.
+        *[Piece(id=10+i, width=50+i, height=50+i, demand=300) for i in range(15)]
+    ]
+    """
+
+    """
+    raw_plates = [
+        Plate(id=0, width=2440, height=1220, quantity=50) # Standard OSB/Multistrato
+    ]
+
+    raw_pieces = [
+        # Pezzi quasi identici (mandano in crisi il duale)
+        Piece(id=0, width=401, height=401, demand=60),
+        Piece(id=1, width=399, height=399, demand=60),
+        Piece(id=2, width=400, height=400, demand=60),
+        # Una marea di pezzi piccoli (esplosione dei nodi nel Branch & Price)
+        *[Piece(id=3+i, width=100+i, height=100+i, demand=50) for i in range(5)],
+        # Listelli lunghissimi che tagliano la lastra in due
+        Piece(id=8, width=2400, height=80, demand=40)
+    ]
+    """
+
+    raw_plates = [
+        Plate(id=0, width=1000, height=1000, quantity=5),  # Pochissime lastre
+        Plate(id=1, width=800, height=600,   quantity=20)  # Molte lastre piccole
+    ]
+
+    raw_pieces = [
+        # Pezzi che NON entrano nella lastra 1, solo nella 0
+        Piece(id=0, width=950, height=950, demand=10), # Impossibile soddisfare tutti
+        # Pezzi piccoli in quantità industriale
+        Piece(id=1, width=200, height=100, demand=500), 
+        # Pezzi medi
+        Piece(id=2, width=400, height=300, demand=50)
+    ]
+        
+
+    plates, pieces = preprocess_data(raw_plates, raw_pieces)
+    patterns = generate_initial_patterns(plates, pieces)
+    
