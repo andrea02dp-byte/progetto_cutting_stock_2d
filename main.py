@@ -156,14 +156,14 @@ def main():
 
     tests = get_test_cases()
 
-    selected_test = "industrial_nightmare"  
+    selected_test = "dp_killer"  
 
     raw_plates = tests[selected_test]["plates"]
     raw_pieces = tests[selected_test]["pieces"]
 
     plates, pieces = preprocess_data(raw_plates, raw_pieces)
     patterns = generate_initial_patterns(plates, pieces)
-    # Inizializziamo il set dei pattern già visti usando l'attributo corretto .pieces
+    # Inizializziamo il set dei pattern già visti usando l'attributo  .pieces
     seen_pattern_hashes = {get_pattern_hash(p.pieces) for p in patterns}
 
     # --- 2. CICLO DI COLUMN GENERATION ---
@@ -184,7 +184,7 @@ def main():
         best_rc = float('inf')
         current_hash = None
 
-        # Prepariamo i pezzi con i duali per il pricing
+        #pezzi con i duali per il pricing
         cpp_pieces = [
             pricing_cpp.Piece(p.id, p.w, p.h, duals[i]) 
             for i, p in enumerate(pieces)
@@ -202,7 +202,7 @@ def main():
                 # Verifichiamo che il pattern non sia già presente per evitare cicli infiniti
                 if p_hash not in seen_pattern_hashes:
                     best_rc = rc
-                    # Usiamo il nome argomento pieces_dict come definito nel tuo __init__
+                   
                     best_pattern_this_iter = Pattern(plate_id=plate.id, pieces_dict=pieces_used)
                     current_hash = p_hash
 
@@ -220,7 +220,7 @@ def main():
 
     # --- 3. RISOLUZIONE FINALE (MIP) ---
     print("\n--- Risoluzione MIP Finale ---")
-    final_solution = run_branch_and_price(plates, pieces, patterns)
+    final_solution = run_branch_and_price(plates, pieces, patterns) #alla fine è un branch and bound
     t = datetime.now() - t1
 
     hours, minutes = seconds_to_hours_minutes (t.total_seconds())
